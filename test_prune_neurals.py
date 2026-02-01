@@ -8,7 +8,7 @@ from torch.cuda.amp import GradScaler, autocast
 import torch.cuda as cuda
 import time
 import uuid
-from .prunner import Prunner
+from prunner import Prunner
 import copy
 import multiprocessing
 from sklearn.metrics import precision_score, recall_score, f1_score
@@ -36,10 +36,10 @@ transform_test = transforms.Compose([
 ])
 
 # Load dữ liệu CIFAR-10
-trainset = torchvision.datasets.CIFAR10(root='./data', train=True, download=False, transform=transform_train)
+trainset = torchvision.datasets.CIFAR10(root='./data', train=True, download=True, transform=transform_train)
 trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True, num_workers=4, pin_memory=True)
 
-testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=False, transform=transform_test)
+testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform_test)
 testloader = torch.utils.data.DataLoader(testset, batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=True)
 # Hàm test
 def test(model_):
@@ -78,8 +78,8 @@ if __name__ == '__main__':
     # Thay đổi lớp fully connected cuối để phù hợp với CIFAR-10 (10 classes)
     num_features = model.classifier[6].in_features
     model.classifier[6] = nn.Linear(num_features, 10)
-    model.to('cpu')
-    model.load_state_dict(torch.load("D:/lab/prune_neurals/best_model_vgg16_cpu.pth"))
+    model.to('cuda')
+    model.load_state_dict(torch.load("C:\\Users\\maiho\\Desktop\\s\\prune_neurals\\best_model_vgg16_cuda.pth"))
 
     print("load successfully")
     
@@ -111,7 +111,7 @@ if __name__ == '__main__':
         test_model.classifier[6], 
         prune_ratio=0.6, 
         method='base', 
-        device='cpu',
+        device='cuda',
         max_workers=2  # Sử dụng đa luồng
     )
     
